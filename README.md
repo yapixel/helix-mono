@@ -29,6 +29,14 @@ Six weights, each with an italic: ExtraLight 200, Light 300, Regular 400, Medium
 }
 ```
 
+## Nerd Font
+
+This fork ships Helix Mono patched with [Nerd Fonts](https://www.nerdfonts.com) icons (Mono variant: single-width icons, for terminals and zsh/powerline themes). The [`nerd-fonts` workflow](.github/workflows/nerd-fonts.yml) builds all twelve styles from [`fonts/ttf`](fonts/ttf).
+
+**[Download HelixMonoNerdFontMono.zip](https://github.com/yapixel/helix-mono/releases/latest/download/HelixMonoNerdFontMono.zip)**, then pick "HelixMono Nerd Font Mono".
+
+- **Termux:** copy `HelixMonoNerdFontMono-Regular.ttf` to `~/.termux/font.ttf`, then run `termux-reload-settings`.
+
 ## Build
 
 The scripts in [`tools`](tools) rebuild the fonts from JetBrains Mono. See [`tools/README.md`](tools/README.md).
