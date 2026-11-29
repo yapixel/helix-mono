@@ -5,6 +5,7 @@ on:
     branches: [main]
     tags: ['v*']
     paths: ['fonts/ttf/**', '.github/workflows/nerd-fonts.yml']
+  pull_request:
   workflow_dispatch:
 
 permissions:
