@@ -1,0 +1,53 @@
+name: Nerd Fonts
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths: ['fonts/ttf/**', '.github/workflows/nerd-fonts.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  NERD_FONTS_VERSION: v3.5.1
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install FontForge
+        run: sudo apt-get update && sudo apt-get install -y fontforge python3-fontforge
+
+      - name: Fetch Nerd Fonts patcher
+        run: |
+          curl -fsSLo fp.zip "https://github.com/ryanoasis/nerd-fonts/releases/download/${NERD_FONTS_VERSION}/FontPatcher.zip"
+          unzip -q fp.zip -d patcher
+
+      - name: Patch all weights (Mono)
+        run: |
+          mkdir -p out
+          for f in fonts/ttf/*.ttf; do
+            python3 patcher/font-patcher --complete --mono --quiet -out out "$f"
+          done
+          ls -l out
+          test "$(ls out/*.ttf | wc -l)" -eq "$(ls fonts/ttf/*.ttf | wc -l)"
+
+      - name: Package
+        run: |
+          cp OFL.txt out/
+          (cd out && zip -q ../HelixMonoNerdFontMono.zip *)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HelixMonoNerdFontMono
+          path: HelixMonoNerdFontMono.zip
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" HelixMonoNerdFontMono.zip --title "$GITHUB_REF_NAME" --notes "Helix Mono patched with Nerd Fonts ${NERD_FONTS_VERSION} (Mono variant)."
